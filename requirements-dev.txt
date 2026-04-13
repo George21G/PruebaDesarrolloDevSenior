@@ -1,0 +1,2 @@
+# Dependencias solo para desarrollo / CI (pruebas Python).
+pytest>=8.0

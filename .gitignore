@@ -1,0 +1,21 @@
+# Credenciales (no subir)
+.env
+
+# SQLite local
+server/app.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / front
+web/node_modules/
+web/dist/
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
