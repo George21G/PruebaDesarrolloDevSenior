@@ -3,8 +3,7 @@
 [Volver al índice del repo](README.md)
 
 **Código principal:** `ejercicio_3_ttl_cache.mjs`  
-**Pruebas:** `ejercicio_3_ttl_cache.test.mjs`, carpeta `ejercicio_3_casos/` (`run_all.mjs`, `run_one.mjs`).  
-**Demo:** pestaña del ejercicio 3 en `web/` (importa el mismo módulo).
+**Pruebas:** `ejercicio_3_ttl_cache.test.mjs`, carpeta `ejercicio_3_casos/` (`run_all.mjs`, `run_one.mjs`).
 
 ---
 
@@ -26,13 +25,11 @@ Guardamos la misma **Promise** en un `Map` `_inFlight`. El segundo caller espera
 
    Ahí van get/set/delete, expiración con `setTimeout`, evicción por TTL más corto, `getOrFetch` con concurrencia y el constructor rechazando `maxSize < 1`.
 
-2. **Casos narrados** en `ejercicio_3_casos/`:
+2. **Casos narrados** en `ejercicio_3_casos/` (desglose línea a línea y por archivo en [`ejercicio_3_casos/README.md`](ejercicio_3_casos/README.md)):
 
    - Todos: `node ejercicio_3_casos/run_all.mjs` (5 casos verdes + 5 casos rojos intencionales).
    - Uno solo: `node ejercicio_3_casos/run_one.mjs 4` o con nombre de archivo, por ejemplo `caso_01_get_sin_clave.mjs`.
    - Flujo paso a paso en consola: `node ejercicio_3_casos/run_one.mjs -v 2`
-
-3. **Navegador:** la pestaña del ejercicio 3 en la demo importa el mismo `TTLCache` y permite jugar con get/set/getOrFetch.
 
 ## Tabla rápida
 

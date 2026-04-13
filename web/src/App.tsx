@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { TTLCache } from "@ttl";
+import { useCallback, useEffect, useState } from "react";
 import "./App.css";
 
 const API = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 
-type Tab = "ex1" | "ex2" | "ex3";
+type Tab = "ex1" | "ex2";
 
 /**
  * Solo datos de demostración en la UI: el pipeline no compara contra estos números.
@@ -43,7 +42,7 @@ const SAMPLE_CLAIMS = `[
   }
 ]`;
 
-/** Demo visual: aviso del sistema del navegador (no es FCM; el ej. 3 y el PDF no lo exigen). */
+/** Demo visual: aviso del sistema del navegador (no es FCM; el PDF no lo exige). */
 async function browserNotificationDemo(titulo: string, mensaje: string): Promise<void> {
   if (typeof window === "undefined" || !("Notification" in window)) return;
   if (Notification.permission === "denied") return;
@@ -66,10 +65,7 @@ export default function App() {
     <div className="shell">
       <header className="hero">
         <h1>Prueba técnica — demo en vivo</h1>
-        <p>
-          Ej. 1 y 2 vía API Python · Ej. 3 en el navegador con el mismo{" "}
-          <code style={{ color: "var(--accent)" }}>TTLCache</code> del repo.
-        </p>
+        <p>Ej. 1 y 2 vía API Python.</p>
       </header>
 
       <nav className="tabs" aria-label="Ejercicios">
@@ -77,7 +73,6 @@ export default function App() {
           [
             ["ex1", "1 · Notificaciones"],
             ["ex2", "2 · Pipeline siniestros"],
-            ["ex3", "3 · TTL cache"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -93,7 +88,6 @@ export default function App() {
 
       {tab === "ex1" && <PanelEx1 />}
       {tab === "ex2" && <PanelEx2 />}
-      {tab === "ex3" && <PanelEx3 />}
 
       <p className="footer-note">
         Backend: <code className="mono-block" style={{ display: "inline", padding: "0.15rem 0.4rem" }}>python -m uvicorn main:app --reload</code> desde{" "}
@@ -800,94 +794,6 @@ function PanelEx2() {
           </div>
         </>
       )}
-    </section>
-  );
-}
-
-function PanelEx3() {
-  const cacheRef = useRef<TTLCache | null>(null);
-  if (!cacheRef.current) cacheRef.current = new TTLCache({ maxSize: 4 });
-  const cache = cacheRef.current;
-  const [key, setKey] = useState("demo:key");
-  const [ttlMs, setTtlMs] = useState(60_000);
-  const [val, setVal] = useState("hola");
-  const [log, setLog] = useState<string[]>([]);
-  const push = useCallback((s: string) => {
-    setLog((prev) => [...prev.slice(-12), `${new Date().toISOString().slice(11, 19)}  ${s}`]);
-  }, []);
-
-  const doGet = () => {
-    const g = cache.get(key);
-    push(`get("${key}") → ${g === null ? "null" : JSON.stringify(g)}`);
-  };
-
-  const doSet = () => {
-    cache.set(key, val, ttlMs);
-    push(`set("${key}", ${JSON.stringify(val)}, ttl=${ttlMs}ms)`);
-  };
-
-  const doFetchRace = async () => {
-    let n = 0;
-    const p1 = cache.getOrFetch(
-      "race:weather",
-      async () => {
-        n += 1;
-        await new Promise((r) => setTimeout(r, 400));
-        return { ok: true, n };
-      },
-      30_000,
-    );
-    const p2 = cache.getOrFetch("race:weather", async () => ({ bad: true }), 30_000);
-    const [a, b] = await Promise.all([p1, p2]);
-    push(`2× getOrFetch misma clave → ${JSON.stringify(a)} y ${JSON.stringify(b)} (fetchFn debió ejecutarse 1 vez: n=${(a as { n?: number }).n})`);
-  };
-
-  return (
-    <section className="card">
-      <h2>Ejercicio 3 — TTLCache</h2>
-      <p className="hint">
-        Código importado desde <code>ejercicio_3_ttl_cache.mjs</code>. Prueba get / set y carrera en{" "}
-        <code>getOrFetch</code>.
-      </p>
-
-      <div className="grid2">
-        <div>
-          <label htmlFor="k">Clave</label>
-          <input id="k" value={key} onChange={(e) => setKey(e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="ttl">TTL (ms)</label>
-          <input
-            id="ttl"
-            type="number"
-            min={1000}
-            step={1000}
-            value={ttlMs}
-            onChange={(e) => setTtlMs(Number(e.target.value))}
-          />
-        </div>
-      </div>
-      <div style={{ marginTop: "0.75rem" }}>
-        <label htmlFor="v">Valor (set)</label>
-        <input id="v" value={val} onChange={(e) => setVal(e.target.value)} />
-      </div>
-
-      <div className="actions">
-        <button type="button" className="btn" onClick={doSet}>
-          set
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={doGet}>
-          get
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={() => void doFetchRace()}>
-          probar thundering herd
-        </button>
-      </div>
-
-      <div className="results">
-        <h3>Bitácora</h3>
-        <pre className="mono-block">{log.length ? log.join("\n") : "Sin acciones aún."}</pre>
-      </div>
     </section>
   );
 }

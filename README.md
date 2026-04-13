@@ -10,7 +10,7 @@ Entrega en **Python** (ejercicios 1 y 2) y **JavaScript** (ejercicio 3). El PDF 
 
 **Archivos núcleo:** `ejercicio_1_notificaciones.py`, `ejercicio_2_pipeline.py`, `ejercicio_3_ttl_cache.mjs`.
 
-**Demo opcional (no venía en el PDF):** `server/` (FastAPI) + `web/` (Vite + React). Ahí probamos correo, SMS (Twilio), el pipeline con JSON y el mismo `TTLCache` en el navegador. La API crea `server/app.db` (SQLite) con tablas `clientes` y `registros` para el tema de envío de correos y SMS.
+**Demo opcional (no venía en el PDF):** `server/` (FastAPI) + `web/` (Vite + React). Ahí probamos correo, SMS (Twilio) y el pipeline con JSON. El ejercicio 3 (`TTLCache`) se prueba con Node en el repo, no en la demo web. La API crea `server/app.db` (SQLite) con tablas `clientes` y `registros` para el tema de envío de correos y SMS.
 
 ---
 
